@@ -553,6 +553,14 @@
     //#define HAS_PSRAM
     //#define HAS_TEMP_SENSOR
     #define HAS_DIRECT_UPLOAD
+
+    // Flipper <-> ESP32 primary comms (CLI over UART0 / `Serial`) are moved
+    // off the Flipper pins 13/14 UART net (module pins 36/37, U0TXD/U0RXD,
+    // GPIO43/44 on the ESP32-S3-WROOM-1-N4) onto the Flipper pins 15/16 net
+    // (module pins 10/11 = IO17/IO18). This frees the 13/14 net for the
+    // GPS module, which is wired to it. See FLIPPER_UART_* below.
+    #define FLIPPER_UART_TX 17
+    #define FLIPPER_UART_RX 18
   #endif
 
   #ifdef ESP32_LDDB
@@ -3151,8 +3159,11 @@
       #define GPS_RX 21
     #elif defined(MARAUDER_MULTIBOARD_S3)
       #define GPS_SERIAL_INDEX 1
-      #define GPS_TX 9
-      #define GPS_RX 21
+      // GPS is wired to the Flipper pins 13/14 UART net (module pins 36/37,
+      // U0TXD/U0RXD = GPIO43/44). The Flipper comms UART itself now uses
+      // IO17/IO18 (see FLIPPER_UART_TX/RX), so this net is free for the GPS.
+      #define GPS_TX 43
+      #define GPS_RX 44
     #elif defined(MARAUDER_M5STICKC)
       #define GPS_SERIAL_INDEX 1
       #define GPS_TX 33

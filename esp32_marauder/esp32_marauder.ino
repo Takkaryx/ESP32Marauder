@@ -335,7 +335,14 @@ void setup()
     esp_log_level_set("*", ESP_LOG_NONE);
   #endif
   
-  Serial.begin(115200);
+  // FLIPPER_UART_TX/RX move the Flipper <-> ESP32 primary comms (UART0 / CLI)
+  // onto the alternate Flipper UART pin set, freeing the other UART net for
+  // peripherals (e.g. the GPS) wired to the default UART0 pins.
+  #if defined(FLIPPER_UART_TX) && defined(FLIPPER_UART_RX)
+    Serial.begin(115200, SERIAL_8N1, FLIPPER_UART_RX, FLIPPER_UART_TX);
+  #else
+    Serial.begin(115200);
+  #endif
 
   #ifdef HAS_ACT_LED
     pinMode(ACT_LED_PIN, OUTPUT);
